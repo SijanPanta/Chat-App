@@ -1,4 +1,5 @@
 import * as userService from "../services/userService.js";
+import { logger } from "../utils/logger.js";
 
 /**
  * Middleware to check if user has required role(s)
@@ -25,7 +26,7 @@ export const authorize = (roles) => {
       // Check if user's role is in the allowed roles (case-insensitive)
       const normalizedRoles = allowedRoles.map((role) => role.toLowerCase());
       if (!normalizedRoles.includes(user.role.toLowerCase())) {
-        console.log("Access denied. Insufficient permissions.")
+        logger.warn("Access denied. Insufficient permissions.");
         return res.status(403).json({
           error: "Access denied. Insufficient permissions.",
         });
@@ -33,7 +34,7 @@ export const authorize = (roles) => {
 
       next();
     } catch (error) {
-      console.error("Authorization error:", error);
+      logger.error("Authorization error:", error);
       return res.status(500).json({ error: "Authorization failed" });
     }
   };

@@ -1,14 +1,13 @@
 import "dotenv/config";
 import { Server } from "socket.io";
-
 import jwt from "jsonwebtoken";
 import redisClient from "../config/redis.js";
 import registerMessageHandlers from "./handlers/messageHandler.js";
+import { logger } from "../utils/logger.js";
 
 let io;
 
 const verifyTokenViaRedis = async (token) => {
-  // 1. Blacklist check — auth-service writes "blacklist:{token}" on logout
   const isBlacklisted = await redisClient.get(`blacklist:${token}`);
   if (isBlacklisted) return null;
 
@@ -22,12 +21,11 @@ const verifyTokenViaRedis = async (token) => {
 export const initializeSocket = (server) => {
   io = new Server(server, {
     cors: {
-      origin: "*", // update to your frontend URL
+      origin: "*",
       methods: ["GET", "POST"],
     },
   });
 
-  // Middleware for Authentication
   io.use(async (socket, next) => {
     const token = socket.handshake.auth.token;
 
@@ -53,19 +51,17 @@ export const initializeSocket = (server) => {
       if (error.name === "TokenExpiredError") {
         return next(new Error("Authentication error: Token expired"));
       }
-      console.error("[chat-services] Redis auth error:", error);
+      logger.error("Redis auth error:", error);
       return next(new Error("Authentication error: Could not verify token"));
     }
   });
 
   io.on("connection", (socket) => {
-    console.log(`User connected: ${socket.user.username}`);
-
-    // Register event handlers
+    logger.info({ user: socket.user.username }, "User connected");
     registerMessageHandlers(io, socket);
 
     socket.on("disconnect", () => {
-      console.log(`User disconnected: ${socket.user.username}`);
+      logger.info({ user: socket.user.username }, "User disconnected");
     });
   });
 

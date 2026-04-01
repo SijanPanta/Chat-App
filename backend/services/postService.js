@@ -127,6 +127,11 @@ export const createComment = async (postId, userId, content, parentId) => {
 };
 
 export const getComments = async (postId, page = 1, limit = 5) => {
+  const post = await Post.findOne({ where: { postId } });
+  if (!post) {
+    throw new Error("Post not found");
+  }
+  
   const offset = (page - 1) * limit;
   const result = await Comments.findAndCountAll({
     where: { postId, parentId: null },

@@ -1,12 +1,13 @@
 import bcrypt from "bcrypt";
 import * as userService from "../services/userService.js";
 import { clearUserCache as clearCacheGrpc } from "../lib/grpcClient.js";
+import { logger } from "../utils/logger.js";
 
 const clearUserCache = async (userId) => {
   try {
     await clearCacheGrpc(userId);
   } catch (err) {
-    console.error("Failed to clear user cache:", err.message);
+    logger.error("Failed to clear user cache:", err.message);
   }
 };
 
@@ -91,7 +92,7 @@ export const passwordReset = async (req, res) => {
       user: userWithoutPassword,
     });
   } catch (error) {
-    console.error("Password reset error:", error);
+    logger.error("Password reset error:", error);
     return res.status(500).json({
       error: "Failed to change password. Please try again.",
     });

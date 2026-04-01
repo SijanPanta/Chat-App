@@ -1,9 +1,9 @@
 import amqp from "amqplib";
+import { logger } from "./logger.js";
 
 let channel = null;
 let connection = null;
 
-// The queue we want to send messages to
 const QUEUE_NAME = "notifications";
 
 export const connectRabbitMQ = async () => {
@@ -12,20 +12,17 @@ export const connectRabbitMQ = async () => {
     connection = await amqp.connect(rabbitMqUrl);
     channel = await connection.createChannel();
 
-    // Ensure the queue exists before trying to send to it
-    // durable: true means the queue survives RabbitMQ restarts
     await channel.assertQueue(QUEUE_NAME, { durable: true });
 
-    console.log("✅ [auth-services] Connected to RabbitMQ");
+    logger.info("Connected to RabbitMQ");
   } catch (error) {
-    console.error("❌ [auth-services] Failed to connect to RabbitMQ:", error);
-    // Optional: add retry logic here in a real production app
+    logger.error("Failed to connect to RabbitMQ:", error);
   }
 };
 
 export const publishEvent = async (eventType, payload) => {
   if (!channel) {
-    console.error("❌ [auth-services] RabbitMQ channel not initialized");
+    logger.error("RabbitMQ channel not initialized");
     return;
   }
 
@@ -36,16 +33,14 @@ export const publishEvent = async (eventType, payload) => {
   };
 
   try {
-    // Convert object to a Buffer to send it over the wire
     const buffer = Buffer.from(JSON.stringify(message));
 
-    // Publish directly to the queue
     channel.sendToQueue(QUEUE_NAME, buffer, {
-      persistent: true, // Messages survive broker restarts if queue is durable
+      persistent: true,
     });
 
-    console.log(`📤 [auth-services] Published event '${eventType}' to queue`);
+    logger.info({ event: eventType }, "Published event to queue");
   } catch (error) {
-    console.error(`❌ [auth-services] Failed to publish event '${eventType}':`, error);
+    logger.error({ event: eventType, error: error.message }, "Failed to publish event");
   }
 };

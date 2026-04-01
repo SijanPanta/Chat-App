@@ -13,5 +13,6 @@ export default {
     host: process.env.DB_HOST,
     dialect: "mysql",
     port: 3307,
+    logging: false,
   },
 };

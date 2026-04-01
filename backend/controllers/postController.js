@@ -1,6 +1,6 @@
 import * as postService from "../services/postService.js";
 import db from "../models/index.js";
-
+import { logger } from '../utils/logger.js';
 const { Category, Like } = db;
 export const createPost = async (req, res) => {
   let fullUrl = null;
@@ -62,7 +62,7 @@ export const createPost = async (req, res) => {
       });
     }
   } catch (err) {
-    console.error("Error creating post:", err.message);
+    logger.error("Error creating post:", err.message);
     res.status(500).json({
       message: "Failed to create post",
       error: err.message,
@@ -71,6 +71,7 @@ export const createPost = async (req, res) => {
 };
 export const getAllPosts = async (req, res) => {
   try {
+    // logger.info('Fetching all posts');
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 10;
     const offset = (page - 1) * limit;
@@ -190,6 +191,7 @@ export const createComment = async (req, res) => {
 
 export const getComments = async (req, res) => {
   try {
+    req.log.info(`Fetching comments for postId: ${req.params.postId}`);
     const { postId } = req.params;
     const { page = 1, limit = 5 } = req.query;
     const result = await postService.getComments(postId, page, limit);

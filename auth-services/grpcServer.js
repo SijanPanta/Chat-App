@@ -1,6 +1,7 @@
 import grpc from "@grpc/grpc-js";
 import protoLoader from "@grpc/proto-loader";
-import { findUserById, clearUserCache, verifyAndGetUser } from "./services/authService.js";
+import { clearUserCache, verifyAndGetUser } from "./services/authService.js";
+import { logger } from "./utils/logger.js";
 
 const GRPC_PORT = process.env.GRPC_PORT || 50051;
 
@@ -84,10 +85,10 @@ export async function startGrpcServer() {
 
   server.bindAsync(`0.0.0.0:${GRPC_PORT}`, grpc.ServerCredentials.createInsecure(), (err, port) => {
     if (err) {
-      console.error("❌ Failed to start gRPC server:", err);
+      logger.error("Failed to start gRPC server:", err);
       return;
     }
-    console.log(`✅ gRPC server running on port ${port}`);
+    logger.info(`gRPC server running on port ${port}`);
   });
 
   return server;

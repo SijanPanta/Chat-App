@@ -5,6 +5,8 @@ import path from "path";
 import { fileURLToPath } from "url";
 import swaggerUi from "swagger-ui-express";
 import { swaggerSpec } from "./config/swagger.js";
+import pinoHttp from 'pino-http';
+import { logger } from './utils/logger.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -20,7 +22,22 @@ const corsOptions = {
 };
 
 app.use(cors(corsOptions));
-
+app.use(pinoHttp({ 
+  logger,
+  autoLogging: {
+    ignore: (req) => req.originalUrl.startsWith('/uploads') || req.originalUrl === '/health'
+  },
+  customSuccessMessage: function (req, res, responseTime) {
+    return `${req.method} ${req.originalUrl} ${res.statusCode} ${responseTime}ms`;
+  },
+  customErrorMessage: function (req, res, err) {
+    return `${req.method} ${req.originalUrl} ${res.statusCode}`;
+  },
+  serializers: {
+    req: () => undefined,
+    res: () => undefined,
+  }
+}));
 app.use(express.json());
 
 // Serve uploaded files

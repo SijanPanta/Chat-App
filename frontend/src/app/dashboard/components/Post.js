@@ -29,9 +29,7 @@ export default function Post({
   
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   
-  useEffect(() => {
-    console.log(post,user);
-  }, []);
+ 
   
   const currentImage = user?.profilePicture ? `${API_URL}${user.profilePicture}` : null;
   return (

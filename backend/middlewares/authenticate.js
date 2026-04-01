@@ -1,4 +1,5 @@
 import { verifyToken } from "../lib/grpcClient.js";
+import { logger } from "../utils/logger.js";
 
 export const authenticate = async (req, res, next) => {
   try {
@@ -15,7 +16,7 @@ export const authenticate = async (req, res, next) => {
     
     next();
   } catch (error) {
-    console.error("Auth service gRPC error:", error.message);
+    logger.error("Auth service gRPC error:", error.message);
     return res.status(503).json({ error: "Auth service unavailable" });
   }
 };
