@@ -171,7 +171,7 @@ export const getCurrentUser = async (req, res) => {
       userId: req.user.userId,
       username: req.user.username,
       email: req.user.email,
-      profilePicture: req.user.profilePicture || null,
+      profilePicture: req.user.profilePicture ,
       role: req.user.role,
     });
   } catch (error) {

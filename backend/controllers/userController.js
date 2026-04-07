@@ -27,11 +27,11 @@ export const uploadProfilePicture = async (req, res) => {
       return res.status(400).json({ error: "No file uploaded" });
     }
 
-    const profilePicturePath = `/uploads/profiles/${req.file.filename}`;
-    const fullUrl = `${req.protocol}://${req.get("host")}${profilePicturePath}`;
+    // Grab the S3 URL directly from multer-s3!
+    const profilePictureUrl = req.file.location;
 
     const updatedUser = await userService.updateUserById(id, {
-      profilePicture: profilePicturePath,
+      profilePicture: profilePictureUrl,
     });
 
     await clearUserCache(id);
@@ -39,13 +39,14 @@ export const uploadProfilePicture = async (req, res) => {
     return res.status(200).json({
       message: "Profile picture uploaded successfully",
       user: updatedUser,
-      url: fullUrl,
-      profilePicture: profilePicturePath,
+      url: profilePictureUrl,
+      profilePicture: profilePictureUrl,
     });
   } catch (error) {
     return res.status(500).json({ error: error.message });
   }
 };
+
 
 export const deleteProfilePicture = async (req, res) => {
   try {

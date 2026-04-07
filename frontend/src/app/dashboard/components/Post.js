@@ -29,9 +29,8 @@ export default function Post({
   
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   
- 
   
-  const currentImage = user?.profilePicture ? `${API_URL}${user.profilePicture}` : null;
+  const currentImage = post?.author?.profilePicture ? `${API_URL}${post.author.profilePicture}` : null;
   return (
     <div className="group bg-white rounded-xl shadow-md border border-gray-200 hover:shadow-lg hover:border-blue-300 transition-all duration-300 overflow-hidden">
       <div className="flex justify-between items-start p-6">
@@ -155,7 +154,15 @@ export default function Post({
                     >
                       <div className="flex items-start gap-3">
                         <div className="flex-shrink-0 w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white font-semibold">
-                          {comment.user?.username?.[0]?.toUpperCase() || "U"}
+                          {comment.user?.profilePicture ? (
+                            <img
+                              src={comment.user.profilePicture}
+                              alt={comment.user.username}
+                              className="w-full h-full object-cover rounded-full"
+                            />
+                          ) : (
+                            <span className="text-xs">U</span>
+                          )}
                         </div>
                         <div className="flex-1">
                           <div className="flex items-center gap-2 mb-1">
@@ -198,8 +205,17 @@ export default function Post({
                             >
                               <div className="flex items-center gap-2 mb-1">
                                 <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center text-white text-xs font-semibold">
-                                  {reply.user?.username?.[0]?.toUpperCase() ||
-                                    "U"}
+                                  {reply.user?.profilePicture ? (
+                                    <img
+                                      src={reply.user.profilePicture}
+                                      alt={reply.user.username}
+                                      className="w-full h-full object-cover rounded-full"
+                                    />
+                                  ) : (
+                                    <span className="text-white text-xs font-semibold">
+                                      {reply.user?.username?.[0]?.toUpperCase() || "U"}
+                                    </span>
+                                  )}
                                 </div>
                                 <span className="font-semibold text-gray-800 text-sm">
                                   {reply.user?.username || "Anonymous"}

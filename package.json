@@ -17,6 +17,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1025.0",
     "@grpc/grpc-js": "^1.14.3",
     "@grpc/proto-loader": "^0.8.0",
     "bcrypt": "^6.0.0",
@@ -26,6 +27,7 @@
     "file-type": "^21.3.0",
     "jsonwebtoken": "^9.0.3",
     "multer": "^2.0.2",
+    "multer-s3": "^3.0.1",
     "mysql2": "^3.16.2",
     "pino": "^10.3.1",
     "pino-http": "^11.0.0",

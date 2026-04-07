@@ -1,11 +1,13 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import { searchUser } from "@/lib/api";
 import SearchUser from "@/app/dashboard/components/SearchUsers";
 import { useDashboard } from "@/app/dashboard/hooks/useDashboard";
+
+const SEARCH_DEBOUNCE_MS = 400;
 
 export default function Navbar() {
   const router = useRouter();
@@ -27,28 +29,52 @@ export default function Navbar() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const handleSearch = async () => {
-    if (!query.trim()) return;
-    setSearching(true);
-    try {
-      const results = await searchUser(query);
+  const handleSearch = useCallback(
+    async (searchTerm = "") => {
+      const trimmedTerm = searchTerm.trim();
 
-      // Filter out the current logged-in user from the search results
-      const filteredResults = (results ?? []).filter(
-        (searchedUser) => searchedUser.userId !== user?.userId,
-      );
+      if (!trimmedTerm) {
+        setSearchResults(null);
+        setSearching(false);
+        return;
+      }
 
-      setSearchResults(filteredResults);
-    } catch (error) {
-      console.error("Search failed:", error);
-      setSearchResults([]);
+      setSearching(true);
+      try {
+        const results = await searchUser(trimmedTerm);
+
+        // Filter out the current logged-in user from the search results
+        const filteredResults = (results ?? []).filter(
+          (searchedUser) => searchedUser.userId !== user?.userId,
+        );
+
+        setSearchResults(filteredResults);
+      } catch (error) {
+        console.error("Search failed:", error);
+        setSearchResults([]);
+      } finally {
+        setSearching(false);
+      }
+    },
+    [user?.userId],
+  );
+
+  useEffect(() => {
+    const trimmedQuery = query.trim();
+
+    if (!trimmedQuery) {
+      setSearchResults(null);
+      setSearching(false);
+      return;
     }
-    setSearching(false);
-  };
 
-  const handleKeyDown = (e) => {
-    if (e.key === "Enter") handleSearch();
-  };
+    const timeoutId = setTimeout(() => {
+      handleSearch(trimmedQuery);
+    }, SEARCH_DEBOUNCE_MS);
+
+    return () => clearTimeout(timeoutId);
+  }, [query, handleSearch]);
+
   return (
     <div className="max-w-4xl mx-auto bg-white/80 rounded-xl shadow-sm border border-gray-100 p-4  mb-6 sticky top-4 z-40">
       <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
@@ -68,7 +94,6 @@ export default function Navbar() {
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={handleKeyDown}
               placeholder="Search users..."
               className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all bg-gray-50 focus:bg-white"
             />
@@ -89,7 +114,10 @@ export default function Navbar() {
           </div>
           <button
             className="px-5 py-2.5 rounded-xl font-medium bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
-            onClick={() => router.push("/chat")}>Go to Chat</button>
+            onClick={() => router.push("/chat")}
+          >
+            Go to Chat
+          </button>
           {/* Profile Dropdown Container */}
           <div className="relative" ref={dropdownRef}>
             <button
@@ -99,7 +127,7 @@ export default function Navbar() {
             >
               {user?.profilePicture ? (
                 <img
-                  src={`${API_URL}${user?.profilePicture}`}
+                  src={`${user?.profilePicture}?t=${Date.now()}`}
                   alt="Profile"
                   className="h-10 w-10 rounded-full object-cover border border-gray-200 shadow-sm"
                 />

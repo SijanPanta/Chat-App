@@ -12,7 +12,7 @@ import {
 } from "@/lib/api";
 
 export function useHandlers(queryClient, user, uiState, router) {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3030";
+  // const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3030";
 
   // Extract UI state setters
   const {
@@ -208,7 +208,6 @@ export function useHandlers(queryClient, user, uiState, router) {
   };
 
   return {
-    API_URL,
     handleLogout,
     changePassword,
     fileUpload,

@@ -2,7 +2,7 @@ import express from "express";
 const router = express.Router();
 import { authenticate } from "../middlewares/authenticate.js";
 import { authorize } from "../middlewares/authorize.js";
-import { upload, validateImageContent } from "../config/multer.js";
+import { upload } from "../config/multer.js";
 
 import * as postController from "../controllers/postController.js";
 
@@ -77,7 +77,6 @@ router.post(
   "/",
   authenticate,
   upload.single("postImage"),
-  validateImageContent,
   postController.createPost,
 );
 

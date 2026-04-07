@@ -3,11 +3,10 @@ import db from "../models/index.js";
 import { logger } from '../utils/logger.js';
 const { Category, Like } = db;
 export const createPost = async (req, res) => {
-  let fullUrl = null;
+  let imgUrl = null;
   try {
     if (req.file) {
-      const postImagePath = `/uploads/posts/${req.file.filename}`;
-      fullUrl = `${req.protocol}://${req.get("host")}${postImagePath}`;
+      imgUrl = req.file.location;
     }
 
     // Extract content and categories from req.body
@@ -31,7 +30,7 @@ export const createPost = async (req, res) => {
       req.user.userId,
       req.user.username,
       content,
-      fullUrl,
+      imgUrl,
     );
 
     // Handle categories if provided

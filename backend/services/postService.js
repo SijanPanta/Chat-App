@@ -1,5 +1,6 @@
 import { includes } from "zod";
 import db from "../models/index.js";
+import { deleteImage } from "../config/multer.js";
 
 const { User, Post, Category, Like, Comments } = db;
 
@@ -17,7 +18,7 @@ export const getAllPosts = async (offset, limit, currentUserId) => {
     offset: Number(offset),
     limit: Number(limit),
     distinct: true,
-    order: [["createdAt", "ASC"]],
+    order: [["createdAt", "DESC"]],
     include: [
       {
         model: Category,
@@ -29,6 +30,11 @@ export const getAllPosts = async (offset, limit, currentUserId) => {
         as: "likes",
         attributes: ["userId"],
         required: false,
+      },
+      {
+        model: User,
+        as: "author",
+        attributes: ["profilePicture"],
       },
     ],
   });
@@ -104,6 +110,7 @@ export const deletePostById = async (postId) => {
   if (!post) {
     throw new Error("Post not found");
   }
+  await deleteImage(post.images);
   return await post.destroy();
 };
 
@@ -138,7 +145,7 @@ export const getComments = async (postId, page = 1, limit = 5) => {
     include: [
       {
         model: User,
-        attributes: ["userId", "username"],
+        attributes: ["userId", "username", "profilePicture"],
         as: "user",
       },
       {
@@ -147,7 +154,7 @@ export const getComments = async (postId, page = 1, limit = 5) => {
         include: [
           {
             model: User,
-            attributes: ["userId", "username"],
+            attributes: ["userId", "username", "profilePicture"],
             as: "user",
           },
         ],

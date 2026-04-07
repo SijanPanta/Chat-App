@@ -7,15 +7,12 @@ import {
 export default function ProfilePicture({
   user,
   uploading,
-  uploadedUrl,
   fileInputRef,
   fileUpload,
   deleteProfilePicture,
   API_URL,
 }) {
-  const currentImage =
-    uploadedUrl ||
-    (user?.profilePicture ? `${API_URL}${user.profilePicture}` : null);
+  const currentImage = user?.profilePicture || null;;
 
   return (
     <div className="flex flex-col items-center shrink-0 w-40">
@@ -31,11 +28,11 @@ export default function ProfilePicture({
           }`}
         >
           {currentImage ? (
-            <img
-              src={currentImage}
-              alt="Profile"
-              className="w-full h-full object-cover"
-            />
+                     <img
+                       src={`${currentImage}?t=${Date.now()}`}
+                       alt="Profile"
+                       className="w-full h-full object-cover"
+                     />
           ) : (
             <span className="text-4xl font-bold text-blue-500 tracking-tight">
               {user?.username?.[0]?.toUpperCase() ?? "?"}
