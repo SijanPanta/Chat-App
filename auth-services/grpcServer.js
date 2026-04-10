@@ -10,7 +10,7 @@ const packageDefinition = protoLoader.loadSync("./proto/user.proto", {
   longs: String,
   enums: String,
   defaults: true,
-  oneofs: true
+  oneofs: true,
 });
 
 const proto = grpc.loadPackageDefinition(packageDefinition);
@@ -20,30 +20,6 @@ export async function startGrpcServer() {
   const server = new grpc.Server();
 
   server.addService(userService.UserService.service, {
-    // getUserById: async (call, callback) => {
-    //   try {
-    //     const userId = call.request.userId;
-    //     const user = await findUserById(userId);
-        
-    //     if (!user) {
-    //       return callback({ code: grpc.status.NOT_FOUND, message: "User not found" });
-    //     }
-
-    //     callback(null, {
-    //       id: user.id,
-    //       username: user.username,
-    //       email: user.email,
-    //       passwordHash: user.password_hash,
-    //       role: user.role,
-    //       avatar: user.avatar || "",
-    //       createdAt: user.created_at?.toISOString() || "",
-    //       updatedAt: user.updated_at?.toISOString() || ""
-    //     });
-    //   } catch (error) {
-    //     callback({ code: grpc.status.INTERNAL, message: error.message });
-    //   }
-    // },
-
     clearUserCache: async (call, callback) => {
       try {
         const userId = call.request.userId;
@@ -54,7 +30,7 @@ export async function startGrpcServer() {
       }
     },
 
-    verifyToken: async (call, callback) => {
+    VerifyToken: async (call, callback) => {
       try {
         const token = call.request.token;
         const user = await verifyAndGetUser(token);
@@ -73,23 +49,26 @@ export async function startGrpcServer() {
             role: user.role,
             avatar: user.avatar || "",
             createdAt: user.created_at?.toISOString() || "",
-            updatedAt: user.updated_at?.toISOString() || ""
-          }
-
+            updatedAt: user.updated_at?.toISOString() || "",
+          },
         });
       } catch (error) {
         callback({ code: grpc.status.INTERNAL, message: error.message });
       }
-    }
+    },
   });
 
-  server.bindAsync(`0.0.0.0:${GRPC_PORT}`, grpc.ServerCredentials.createInsecure(), (err, port) => {
-    if (err) {
-      logger.error("Failed to start gRPC server:", err);
-      return;
-    }
-    logger.info(`gRPC server running on port ${port}`);
-  });
+  server.bindAsync(
+    `0.0.0.0:${GRPC_PORT}`,
+    grpc.ServerCredentials.createInsecure(),
+    (err, port) => {
+      if (err) {
+        logger.error("Failed to start gRPC server:", err);
+        return;
+      }
+      logger.info(`gRPC server running on port ${port}`);
+    },
+  );
 
   return server;
 }

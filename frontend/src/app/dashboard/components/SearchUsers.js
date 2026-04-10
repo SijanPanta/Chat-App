@@ -43,7 +43,7 @@ export default function SearchUser({ users, onClose, API_URL, onUserClick }) {
               <div className="w-9 h-9 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold text-sm flex-shrink-0">
                 {user.profilePicture ? (
                   <img
-                    src={`${API_URL}${user?.profilePicture}`}
+                    src={user?.profilePicture}
                     alt="Profile"
                     className="w-full h-full object-cover rounded-full"
                   />

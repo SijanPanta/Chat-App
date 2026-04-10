@@ -8,11 +8,11 @@ const __dirname = path.dirname(__filename);
 dotenv.config({ path: path.resolve(__dirname, "../../.env") });
 
 const s3Client = new S3Client({
-  endpoint: "http://localhost:9000", // RustFS running on your PC
-  region: "us-east-1", // doesn't matter, just needs a value
+  endpoint: "http://localhost:9000", 
+  region: "us-east-1", 
   credentials: {
-    accessKeyId: process.env.RUSTFS_ACCESS_KEY, // your RUSTFS_ACCESS_KEY
-    secretAccessKey: process.env.RUSTFS_SECRET_KEY, // your RUSTFS_SECRET_KEY
+    accessKeyId: process.env.RUSTFS_ACCESS_KEY, 
+    secretAccessKey: process.env.RUSTFS_SECRET_KEY, 
   },
   forcePathStyle: true, // required for non-AWS S3
 });

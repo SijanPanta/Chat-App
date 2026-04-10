@@ -1,4 +1,3 @@
-import { includes } from "zod";
 import db from "../models/index.js";
 import { deleteImage } from "../config/multer.js";
 
@@ -110,7 +109,9 @@ export const deletePostById = async (postId) => {
   if (!post) {
     throw new Error("Post not found");
   }
-  await deleteImage(post.images);
+  if (post.images) {
+    await deleteImage(post.images);
+  }
   return await post.destroy();
 };
 

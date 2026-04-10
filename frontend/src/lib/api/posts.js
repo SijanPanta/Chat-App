@@ -13,9 +13,7 @@ export async function getUserPosts(userId, page, limit) {
 }
 
 export async function createPost(formData) {
-  const response = await api.post("/api/posts/", formData, {
-    headers: { "Content-Type": "multipart/form-data" },
-  });
+  const response = await api.post("/api/posts/", formData, {});
   return response.data;
 }
 

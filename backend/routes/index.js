@@ -21,9 +21,9 @@ router.use("/auth", async (req, res) => {
         : undefined,
     });
     const data = await response.json();
-    res.status(response.status).json(data);
+    return res.status(response.status).json(data);
   } catch(err) {
-    res.status(503).json({ error: err.message });
+    return res.status(503).json({ error: err.message });
   }
 });
 

@@ -7,7 +7,7 @@ import { connectRedis } from "./config/redis.js";
 import { startGrpcServer } from "./grpcServer.js";
 import { logger } from "./utils/logger.js";
 
-const PORT = process.env.AUTH_SERVICE_PORT || 4000;
+const PORT = process.env.AUTH_SERVICE_PORT || 4040;
 const server = http.createServer(app);
 
 const shutdown = () => {

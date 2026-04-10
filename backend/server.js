@@ -15,5 +15,6 @@ server.listen(PORT, async () => {
     logger.info("Database connected successfully");
   } catch (err) {
     logger.error("Startup connection failed:", err);
+    process.exit(1);
   }
 });

@@ -20,7 +20,7 @@ export const verifyToken = (token) => jwt.verify(token, process.env.JWT_SECRET);
 
 export const createUser = async (username, email, password, role) => {
   const password_hash = await hashPassword(password);
-  return User.create({ username, email, password_hash, role });
+  return User.create({ username, email, password_hash, role: role || "User" });
 };
 
 export const findUserByEmail = async (email) =>

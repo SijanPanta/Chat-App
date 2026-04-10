@@ -5,6 +5,7 @@ const validate = (schema) => {
       next();
     } catch (err) {
       if (err.name === "ZodError" || err.issues) {
+        // console.error("Validation error:",err.issues);
         const formattedErrors = err.issues.map((issue) => ({
           field: issue.path.join("."),
           message: issue.message,

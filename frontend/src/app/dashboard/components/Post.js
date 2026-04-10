@@ -27,10 +27,7 @@ export default function Post({
     setShowComments(!showComments);
   };
   
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
-  
-  
-  const currentImage = post?.author?.profilePicture ? `${API_URL}${post.author.profilePicture}` : null;
+  const currentImage = post?.author?.profilePicture ?? user.profilePicture;
   return (
     <div className="group bg-white rounded-xl shadow-md border border-gray-200 hover:shadow-lg hover:border-blue-300 transition-all duration-300 overflow-hidden">
       <div className="flex justify-between items-start p-6">
@@ -57,7 +54,13 @@ export default function Post({
           <div className="flex flex-wrap items-center gap-4 text-sm text-gray-500 mt-4">
             <div className="flex items-center gap-1.5">
               <span className="text-blue-500">
-                <img src={currentImage} alt="Profile" className="w-6 h-6 rounded-full" />
+                {currentImage ? (
+                  <img src={currentImage} alt="Profile" className="w-6 h-6 rounded-full" />
+                ) : (
+                  <div className="h-6 w-6 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-bold border border-blue-200">
+                    {user?.username?.[0]?.toUpperCase() ?? "?"}
+                  </div>
+                )}
               </span>
               <span className="font-medium text-gray-700">{post.userName}</span>
             </div>

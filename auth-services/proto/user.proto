@@ -8,9 +8,6 @@ service UserService {
   rpc VerifyToken(VerifyTokenRequest) returns (VerifyTokenResponse);
 }
 
-// message GetUserByIdRequest {
-//   string user_id = 1;
-// }
 
 message ClearCacheRequest {
   string user_id = 1;

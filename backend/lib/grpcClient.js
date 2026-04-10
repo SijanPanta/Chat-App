@@ -21,24 +21,6 @@ function getClient() {
   return new userService(GRPC_HOST, grpc.credentials.createInsecure());
 }
 
-// export async function getUserById(userId) {
-//   const client = getClient();
-  
-//   return new Promise((resolve, reject) => {
-//     client.getUserById({ userId }, (err, response) => {
-//       if (err) {
-//         if (err.code === grpc.status.NOT_FOUND) {
-//           resolve(null);
-//           return;
-//         }
-//         reject(err);
-//         return;
-//       }
-//       resolve(response);
-//     });
-//   });
-// }
-
 export async function clearUserCache(userId) {
   const client = getClient();
   
@@ -58,5 +40,5 @@ export async function verifyToken(token) {
       if (err) reject(err);
       else resolve(response);
     });
-  });
+  }); 
 }
