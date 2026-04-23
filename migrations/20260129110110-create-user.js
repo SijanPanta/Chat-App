@@ -1,5 +1,3 @@
-import { v4 as uuidv4 } from "uuid";
-
 export async function up(queryInterface, Sequelize) {
   await queryInterface.createTable("users", {
     
@@ -9,7 +7,7 @@ export async function up(queryInterface, Sequelize) {
       unique:true,
       primaryKey: true,
 
-      defaultValue:Sequelize.literal`'${uuidv4()}'`
+      defaultValue: Sequelize.literal("(UUID())"),
     },
     username: {
       type: Sequelize.STRING,

@@ -1,5 +1,5 @@
 import { Model } from "sequelize";
-import { v4 as uuidv4 } from "uuid";
+import { randomUUID } from "node:crypto";
 
 export default (sequelize, DataTypes) => {
   class User extends Model {
@@ -38,7 +38,7 @@ export default (sequelize, DataTypes) => {
         allowNull: false,
         unique: true,
         primaryKey: true,
-        defaultValue: () => uuidv4(),
+        defaultValue: () => randomUUID(),
       },
       role: {
         type: DataTypes.STRING,
