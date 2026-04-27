@@ -17,13 +17,9 @@ const packageDefinition = protoLoader.loadSync(path.join(__dirname, "../proto/us
 const proto = grpc.loadPackageDefinition(packageDefinition);
 const userService = proto.user.UserService;
 
-function getClient() {
-  return new userService(GRPC_HOST, grpc.credentials.createInsecure());
-}
+const client = new userService(GRPC_HOST, grpc.credentials.createInsecure());
 
 export async function clearUserCache(userId) {
-  const client = getClient();
-  
   return new Promise((resolve, reject) => {
     client.clearUserCache({ userId }, (err, response) => {
       if (err) reject(err);
@@ -33,12 +29,19 @@ export async function clearUserCache(userId) {
 }
 
 export async function verifyToken(token) {
-  const client = getClient();
-  
   return new Promise((resolve, reject) => {
     client.verifyToken({ token }, (err, response) => {
       if (err) reject(err);
       else resolve(response);
     });
-  }); 
+  });
+}
+
+export async function invalidateToken(token) {
+  return new Promise((resolve, reject) => {
+    client.invalidateToken({ token }, (err, response) => {
+      if (err) reject(err);
+      else resolve(response);
+    });
+  });
 }
