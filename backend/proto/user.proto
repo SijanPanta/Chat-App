@@ -6,6 +6,7 @@ service UserService {
   // rpc GetUserById(GetUserByIdRequest) returns (User);
   rpc ClearUserCache(ClearCacheRequest) returns (ClearCacheResponse);
   rpc VerifyToken(VerifyTokenRequest) returns (VerifyTokenResponse);
+  rpc InvalidateToken(InvalidateTokenRequest) returns (InvalidateTokenResponse);
 }
 
 // message GetUserByIdRequest {
@@ -27,6 +28,14 @@ message VerifyTokenRequest {
 message VerifyTokenResponse {
   bool valid = 1;
   User user = 2;
+}
+
+message InvalidateTokenRequest {
+  string token = 1;
+}
+
+message InvalidateTokenResponse {
+  bool success = 1;
 }
 
 message User {
