@@ -11,8 +11,8 @@ export const hashPassword = async (password) => bcrypt.hash(password, 10);
 export const comparePassword = async (password, hash) =>
   bcrypt.compare(password, hash);
 
-export const generateToken = (userId) =>
-  jwt.sign({ userId }, process.env.JWT_SECRET, {
+export const generateToken = (userId, username) =>
+  jwt.sign({ userId, username }, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRES_IN || "7d",
   });
 
@@ -34,7 +34,9 @@ export const findUserById = async (userId) => {
   if (cached) return JSON.parse(cached);
 
   // 2. Cache miss — fetch from DB
-  const user = await User.findByPk(userId);
+  const user = await User.findByPk(userId, {
+    attributes: { exclude: ["password_hash"] },
+  });
   if (user) {
     await redisClient.setEx(cacheKey, USER_CACHE_TTL, JSON.stringify(user));
   }
