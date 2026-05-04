@@ -1,6 +1,6 @@
 import grpc from "@grpc/grpc-js";
 import protoLoader from "@grpc/proto-loader";
-import { clearUserCache, verifyAndGetUser } from "./services/authService.js";
+import { clearUserCache, invalidateSession, verifyAndGetUser } from "./services/authService.js";
 import { logger } from "./utils/logger.js";
 
 const GRPC_PORT = process.env.GRPC_PORT || 50051;
@@ -45,13 +45,21 @@ export async function startGrpcServer() {
             userId: user.userId || user.id,
             username: user.username,
             email: user.email,
-            passwordHash: user.passwordHash || user.password_hash || "",
             role: user.role,
             avatar: user.avatar || "",
             createdAt: user.created_at?.toISOString() || "",
             updatedAt: user.updated_at?.toISOString() || "",
           },
         });
+      } catch (error) {
+        callback({ code: grpc.status.INTERNAL, message: error.message });
+      }
+    },
+
+    InvalidateToken: async (call, callback) => {
+      try {
+        await invalidateSession(call.request.token);
+        callback(null, { success: true });
       } catch (error) {
         callback({ code: grpc.status.INTERNAL, message: error.message });
       }
