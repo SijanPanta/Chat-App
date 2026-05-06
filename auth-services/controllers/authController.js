@@ -1,34 +1,17 @@
 import * as authService from "../services/authService.js";
 import { publishEvent } from "../utils/rabbitmq.js";
 
-// Called by the main app whenever a user's data is mutated
-// Clears the Redis cache for that user so stale data is not served
-export const invalidateCache = async (req, res) => {
-  try {
-    const { userId } = req.params;
-    await authService.clearUserCache(userId);
-    res.status(200).json({ message: `Cache cleared for user ${userId}` });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-};
-
 export const register = async (req, res) => {
   try {
-    const { username, email, password, role } = req.body;
+    const { username, email, password } = req.body;
 
     const existing = await authService.findUserByEmail(email);
     if (existing) {
       return res.status(409).json({ error: "User is already registered" });
     }
 
-    const newUser = await authService.createUser(
-      username,
-      email,
-      password,
-      role,
-    );
-    const token = authService.generateToken(newUser.userId);
+    const newUser = await authService.createUser(username, email, password);
+    const token = authService.generateToken(newUser.userId, newUser.username);
 
     const userData = {
       userId: newUser.userId,
@@ -49,6 +32,9 @@ export const register = async (req, res) => {
       user: userData,
     });
   } catch (error) {
+    if (error.name === "SequelizeUniqueConstraintError") {
+      return res.status(409).json({ error: "User is already registered" });
+    }
     res.status(500).json({ error: error.message });
   }
 };
@@ -69,9 +55,9 @@ export const login = async (req, res) => {
     if (!isValid) {
       return res.status(401).json({ error: "Invalid credentials" });
     }
-    await publishEvent("user.login",{email,password});
+    await publishEvent("user.login", { userId: user.userId, email: user.email });
 
-    const token = authService.generateToken(user.userId);
+    const token = authService.generateToken(user.userId, user.username);
 
     const userData = {
       userId: user.userId,
@@ -126,32 +112,6 @@ export const verifyMiddleware = async (req, res, next) => {
 
     req.user = user; // attach user for next handler
     next();
-  } catch (error) {
-    if (error.name === "JsonWebTokenError") {
-      return res.status(401).json({ error: "Invalid token" });
-    }
-    if (error.name === "TokenExpiredError") {
-      return res.status(401).json({ error: "Token expired" });
-    }
-    res.status(500).json({ error: error.message });
-  }
-};
-
-// Route handler — called by the main app's authenticate middleware via GET /verify
-// Returns the user payload so the main app can attach it to req.user
-export const verify = async (req, res) => {
-  try {
-    const token = req.headers.authorization?.split(" ")[1];
-    if (!token) {
-      return res.status(401).json({ error: "Token required" });
-    }
-
-    const user = await authService.verifyAndGetUser(token);
-    if (!user) {
-      return res.status(401).json({ error: "Invalid or expired token" });
-    }
-
-    res.status(200).json({ user });
   } catch (error) {
     if (error.name === "JsonWebTokenError") {
       return res.status(401).json({ error: "Invalid token" });
