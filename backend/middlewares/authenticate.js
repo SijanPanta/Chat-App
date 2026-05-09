@@ -13,7 +13,8 @@ export const authenticate = async (req, res, next) => {
       return res.status(401).json({ error: "Unauthorized" });
     }
     req.user = response.user;
-    
+    req.token = token;
+
     next();
   } catch (error) {
     logger.error("Auth service gRPC error:", error.message);
