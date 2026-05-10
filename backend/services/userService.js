@@ -8,11 +8,12 @@ export const getAllUsers = async () => {
   });
 };
 
-export const getUserById = async (userId) => {
+export const getUserById = async (userId, withPassword = false) => {
   const user = await User.findOne({
     where: {
       userId,
     },
+    ...(withPassword ? {} : { attributes: { exclude: ["password_hash"] } }),
   });
   // console.log(user);
   return user;
