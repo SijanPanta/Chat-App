@@ -1,6 +1,6 @@
 import bcrypt from "bcrypt";
 import * as userService from "../services/userService.js";
-import { clearUserCache as clearCacheGrpc } from "../lib/grpcClient.js";
+import { clearUserCache as clearCacheGrpc, invalidateToken } from "../lib/grpcClient.js";
 import { logger } from "../utils/logger.js";
 
 const clearUserCache = async (userId) => {
@@ -65,7 +65,7 @@ export const passwordReset = async (req, res) => {
   try {
     const { oldPassword, newPassword } = req.body;
 
-    const user = await userService.getUserById(req.user.userId);
+    const user = await userService.getUserById(req.user.userId, true);
     if (!user) {
       return res.status(404).json({ error: "User not found" });
     }
@@ -85,6 +85,12 @@ export const passwordReset = async (req, res) => {
     });
 
     await clearUserCache(user.userId);
+
+    try {
+      await invalidateToken(req.token);
+    } catch (err) {
+      logger.error("Failed to invalidate token:", err.message);
+    }
 
     const { password_hash, ...userWithoutPassword } = user.toJSON();
 
@@ -116,14 +122,20 @@ export const getUserById = async (req, res) => {
 export const updateUser = async (req, res) => {
   try {
     const { id } = req.params;
-    const updateData = req.body;
+    const { username, email, profilePicture } = req.body;
+    const updateData = { username, email, profilePicture };
+    Object.keys(updateData).forEach(
+      (key) => updateData[key] === undefined && delete updateData[key],
+    );
 
     const updatedUser = await userService.updateUserById(id, updateData);
     await clearUserCache(id);
 
+    const { password_hash, ...safeUser } = updatedUser.toJSON();
+
     res.status(200).json({
       message: "User updated successfully",
-      user: updatedUser,
+      user: safeUser,
     });
   } catch (error) {
     if (error.message === "User not found") {
@@ -159,6 +171,6 @@ export const searchUsers = async (req, res) => {
     const users = await userService.searchUser(qry)
     res.status(200).json(users)
   } catch (error) {
-    return req.status(400).json({ error: error.message });
+    return res.status(400).json({ error: error.message });
   }
 };
