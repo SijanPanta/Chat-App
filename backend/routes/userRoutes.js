@@ -6,6 +6,18 @@ import validate from "../middlewares/validate.js";
 import { passwordResetSchema } from "../schemas/schema.js";
 const router = express.Router();
 
+export const requireSelfOrAdmin = (req, res, next) => {
+  if (
+    req.params.id !== req.user.userId &&
+    req.user.role?.toLowerCase() !== "admin"
+  ) {
+    return res
+      .status(403)
+      .json({ error: "You can only change your own account" });
+  }
+  next();
+};
+
 /**
  * @swagger
  * tags:
@@ -115,6 +127,7 @@ router.get("/search-user", authenticate, userController.searchUsers);
 router.post(
   "/:id/profile-picture",
   authenticate,
+  requireSelfOrAdmin,
   upload.single("profilePicture"),
   userController.uploadProfilePicture,
 );
@@ -157,6 +170,7 @@ router.post(
 router.delete(
   "/:id/profile-picture",
   authenticate,
+  requireSelfOrAdmin,
   userController.deleteProfilePicture,
 );
 
@@ -310,7 +324,7 @@ router.get("/:id", userController.getUserById);
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-router.put("/:id", userController.updateUser);
+router.put("/:id", authenticate, requireSelfOrAdmin, userController.updateUser);
 
 /**
  * @swagger
@@ -353,6 +367,6 @@ router.put("/:id", userController.updateUser);
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-router.delete("/:id", userController.deleteUser);
+router.delete("/:id", authenticate, requireSelfOrAdmin, userController.deleteUser);
 
 export default router;
