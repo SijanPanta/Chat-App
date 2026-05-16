@@ -1,7 +1,6 @@
 import express from "express";
 const router = express.Router();
 import { authenticate } from "../middlewares/authenticate.js";
-import { authorize } from "../middlewares/authorize.js";
 import { upload } from "../config/multer.js";
 
 import * as postController from "../controllers/postController.js";
@@ -219,12 +218,7 @@ router.get("/users/:id", authenticate, postController.getUserPosts);
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-router.delete(
-  "/:id",
-  authenticate,
-  authorize("admin"),
-  postController.deletePost,
-);
+router.delete("/:id", authenticate, postController.deletePost);
 
 /**
  * @swagger
