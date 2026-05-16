@@ -3,12 +3,45 @@ import { deleteImage } from "../config/multer.js";
 
 const { User, Post, Category, Like, Comments } = db;
 
-export const createPost = async (userId, userName, content, url) => {
-  return await Post.create({
-    userId,
-    userName,
-    content,
-    images: url,
+export const createPost = async (userId, userName, content, url, options = {}) => {
+  return await Post.create(
+    {
+      userId,
+      userName,
+      content,
+      images: url,
+    },
+    options,
+  );
+};
+
+const attachLikeData = async (posts, currentUserId) => {
+  const postIds = posts.map((post) => post.postId);
+  if (postIds.length === 0) return posts;
+
+  const counts = await Like.count({
+    where: { postId: postIds },
+    group: ["postId"],
+    raw: true,
+  });
+  const countByPost = new Map(
+    counts.map((row) => [Number(row.postId), Number(row.count)]),
+  );
+
+  const myLikes = await Like.findAll({
+    where: { postId: postIds, userId: currentUserId },
+    attributes: ["postId"],
+    raw: true,
+  });
+  const likedByMe = new Set(myLikes.map((like) => Number(like.postId)));
+
+  return posts.map((post) => {
+    const postJson = post.toJSON();
+    return {
+      ...postJson,
+      likesCount: countByPost.get(Number(postJson.postId)) || 0,
+      isLiked: likedByMe.has(Number(postJson.postId)),
+    };
   });
 };
 
@@ -25,34 +58,16 @@ export const getAllPosts = async (offset, limit, currentUserId) => {
         attributes: ["id", "name"],
       },
       {
-        model: Like,
-        as: "likes",
-        attributes: ["userId"],
-        required: false,
-      },
-      {
         model: User,
         as: "author",
         attributes: ["profilePicture"],
       },
     ],
   });
-  // Add likesCount and isLiked to each post
-  const postsWithLikes = result.rows.map((post) => {
-    const postJson = post.toJSON();
-    const likes = postJson.likes || [];
-
-    return {
-      ...postJson,
-      likesCount: likes.length,
-      isLiked: likes.some((like) => like.userId === currentUserId),
-      likes: undefined, // Remove the likes array from response
-    };
-  });
 
   return {
     count: result.count,
-    rows: postsWithLikes,
+    rows: await attachLikeData(result.rows, currentUserId),
   };
 };
 
@@ -69,33 +84,12 @@ export const getUserPosts = async (userId, offset, limit, currentUserId) => {
         through: { attributes: [] },
         attributes: ["id", "name"],
       },
-      {
-        model: Like,
-        as: "likes",
-        attributes: ["userId"],
-        required: false,
-      },
     ],
-  });
-  // Add likesCount and isLiked to each post
-  const postsWithLikes = result.rows.map((post) => {
-    const postJson = post.toJSON();
-    const likes = postJson.likes || [];
-
-    return {
-      ...postJson,
-      likesCount: likes.length,
-      // Check if CURRENT logged-in user liked this post
-      isLiked: likes.some(
-        (like) => String(like.userId) === String(currentUserId),
-      ),
-      likes: undefined, // Remove the likes array from response
-    };
   });
 
   return {
     count: result.count,
-    rows: postsWithLikes,
+    rows: await attachLikeData(result.rows, currentUserId),
   };
 };
 
@@ -113,14 +107,6 @@ export const deletePostById = async (postId) => {
     await deleteImage(post.images);
   }
   return await post.destroy();
-};
-
-export const updatePostById = async (postId, updateData) => {
-  const post = await Post.findOne({ where: { postId } });
-  if (!post) {
-    throw new Error("Post not found");
-  }
-  return await post.update(updateData);
 };
 
 export const createComment = async (postId, userId, content, parentId) => {
@@ -152,6 +138,9 @@ export const getComments = async (postId, page = 1, limit = 5) => {
       {
         model: Comments,
         as: "reply",
+        separate: true,
+        limit: 5,
+        order: [["createdAt", "ASC"]],
         include: [
           {
             model: User,
