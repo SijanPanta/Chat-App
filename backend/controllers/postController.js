@@ -1,9 +1,11 @@
 import * as postService from "../services/postService.js";
 import db from "../models/index.js";
+import { deleteImage } from "../config/multer.js";
 import { logger } from '../utils/logger.js';
 const { Category, Like } = db;
 export const createPost = async (req, res) => {
   let imgUrl = null;
+  let transaction;
   try {
     if (req.file) {
       imgUrl = req.file.location;
@@ -23,44 +25,50 @@ export const createPost = async (req, res) => {
     }
 
     if (!content || content.trim() === "") {
+      await deleteImage(imgUrl);
       return res.status(400).json({ message: "Content cannot be empty" });
     }
+
+    transaction = await db.sequelize.transaction();
+
     // Create the post first
     const newPost = await postService.createPost(
       req.user.userId,
       req.user.username,
       content,
       imgUrl,
+      { transaction },
     );
 
     // Handle categories if provided
+    let categoryInstances = [];
     if (categories && Array.isArray(categories) && categories.length > 0) {
       // Validate and fetch/create categories
-      const categoryInstances = await Promise.all(
+      categoryInstances = await Promise.all(
         categories.map(async (catName) => {
           const [catInstance] = await Category.findOrCreate({
             where: { name: catName },
+            transaction,
           });
           return catInstance;
         }),
       );
 
       // Associate the post with the categories
-      await newPost.addCategories(categoryInstances);
-
-      res.status(201).json({
-        message: "Post created successfully",
-        post: newPost,
-        categories: categoryInstances,
-      });
-    } else {
-      // Post created without categories
-      res.status(201).json({
-        message: "Post created successfully",
-        post: newPost,
-      });
+      await newPost.addCategories(categoryInstances, { transaction });
     }
+
+    await transaction.commit();
+    transaction = null;
+
+    res.status(201).json({
+      message: "Post created successfully",
+      post: newPost,
+      ...(categoryInstances.length ? { categories: categoryInstances } : {}),
+    });
   } catch (err) {
+    if (transaction) await transaction.rollback();
+    await deleteImage(imgUrl);
     logger.error("Error creating post:", err.message);
     res.status(500).json({
       message: "Failed to create post",
@@ -103,7 +111,7 @@ export const getUserPosts = async (req, res) => {
       limit,
       currentUserId,
     );
-    res.status(201).json({
+    res.status(200).json({
       posts,
     });
   } catch (error) {
@@ -116,13 +124,22 @@ export const getUserPosts = async (req, res) => {
 export const deletePost = async (req, res) => {
   try {
     const { id } = req.params;
+    const existing = await postService.getPostById(id);
+    if (!existing) {
+      return res.status(404).json({ error: "Post not found" });
+    }
+    const isOwner = String(existing.userId) === String(req.user.userId);
+    const isAdmin = req.user.role?.toLowerCase() === "admin";
+    if (!isOwner && !isAdmin) {
+      return res.status(403).json({ error: "You can only delete your own posts" });
+    }
     const post = await postService.deletePostById(id);
     res.status(200).json({
       message: "Post deleted successfully",
       post,
     });
   } catch (error) {
-    res.status(404).json({ error: error.message });
+    return res.status(404).json({ error: error.message });
   }
 };
 
@@ -132,7 +149,7 @@ export const toggleLike = async (req, res) => {
     const userId = req.user.userId;
     const post = await postService.getPostById(postId);
     if (!post) {
-      res.status(404).json({ error: "Post not found" });
+      return res.status(404).json({ error: "Post not found" });
     }
     const existingLike = await Like.findOne({
       where: { userId, postId },
@@ -212,7 +229,13 @@ export const deleteComment = async (req, res) => {
       comment: deletedComment,
     });
   } catch (error) {
-    return res.status(500).json({ error: error.message });
+    const status =
+      error.message === "Comment not found"
+        ? 404
+        : error.message.startsWith("Unauthorized")
+          ? 403
+          : 500;
+    return res.status(status).json({ error: error.message });
   }
 };
 
