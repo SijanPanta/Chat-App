@@ -1,9 +1,13 @@
 import "dotenv/config";
+import dotenv from "dotenv";
+import path from "node:path";
 import http from "http";
 import app from "./app.js";
 import { initializeSocket } from "./socket/index.js";
 import { connectRedis } from "./config/redis.js";
 import { logger } from "./utils/logger.js";
+
+dotenv.config({ path: path.resolve(import.meta.dirname, "../.env") });
 
 const PORT = process.env.CHAT_SERVICE_PORT || 4001;
 
