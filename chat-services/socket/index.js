@@ -13,7 +13,10 @@ const verifyTokenViaRedis = async (token) => {
 
   const decoded = jwt.verify(token, process.env.JWT_SECRET);
   const cached = await redisClient.get(`user:${decoded.userId}`);
-  if (!cached) return null;
+  if (!cached) {
+    // Cache expires after 1h; the verified JWT is still enough to identify the user.
+    return { userId: decoded.userId, username: decoded.username || "unknown" };
+  }
 
   return JSON.parse(cached);
 };
