@@ -15,7 +15,6 @@
   "dependencies": {
     "amqplib": "^0.10.9",
     "dotenv": "^17.3.1",
-    "nodemailer": "^8.0.2",
     "pino": "^10.3.1"
   },
   "devDependencies": {

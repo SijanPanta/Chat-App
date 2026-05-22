@@ -1,5 +1,4 @@
 import amqp from "amqplib";
-import nodemailer from "nodemailer";
 import dotenv from "dotenv";
 import pino from "pino";
 
@@ -21,28 +20,9 @@ const logger = pino({
 const QUEUE_NAME = "notifications";
 const RABBITMQ_URL = process.env.RABBITMQ_URL || "amqp://localhost";
 
-const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST || "smtp.gmail.com",
-  port: process.env.SMTP_PORT || 587,
-  secure: false,
-  connectionTimeout: 5000,
-  auth: {
-    user: process.env.SMTP_USER || "mock_user",
-    pass: process.env.SMTP_PASS || "mock_pass",
-  },
-});
-
 const sendWelcomeEmail = async (userData) => {
   try {
     logger.info({ email: userData.email }, "Processing welcome email");
-
-    // const info = await transporter.sendMail({
-    //   from: `"ChatPat Team" <${process.env.SMTP_USER}>`,
-    //   to: userData.email,
-    //   subject: "Welcome to ChatPat!",
-    //   text: `Hi ${userData.username}, welcome to ChatPat! We're thrilled to have you.`,
-    //   html: `<h3>Hi ${userData.username}!</h3><p>Welcome to ChatPat! We're thrilled to have you.</p>`,
-    // });
 
     // Simulating delay for async processing
     await new Promise((resolve) => setTimeout(resolve, 1000));
