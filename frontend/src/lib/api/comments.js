@@ -15,9 +15,7 @@ export async function postComment(postId, commentId, content) {
   return response;
 }
 
-export async function deleteCommentById(commentId, postId) {
-  const response = await api.delete(
-    `/api/posts/comments/${commentId}?${postId}`,
-  );
+export async function deleteCommentById(commentId) {
+  const response = await api.delete(`/api/posts/comments/${commentId}`);
   return response;
 }
