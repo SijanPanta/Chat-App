@@ -172,7 +172,7 @@ export function useHandlers(queryClient, user, uiState, router) {
   const deleteComment = async (commentId, postId) => {
     try {
       setUploadError("");
-      await deleteCommentById(commentId, postId);
+      await deleteCommentById(commentId);
       await queryClient.invalidateQueries({ queryKey: ["comments", postId] });
       await queryClient.invalidateQueries({
         queryKey: ["myPosts", user.userId],
