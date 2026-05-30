@@ -5,13 +5,14 @@ import { useRouter } from "next/navigation";
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import { searchUser } from "@/lib/api";
 import SearchUser from "@/app/dashboard/components/SearchUsers";
-import { useDashboard } from "@/app/dashboard/hooks/useDashboard";
+import { useUser } from "@/hooks/useUser";
 
 const SEARCH_DEBOUNCE_MS = 400;
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3030";
 
 export default function Navbar() {
   const router = useRouter();
-  const { handleLogout, user, API_URL } = useDashboard();
+  const { handleLogout, user } = useUser();
   const [query, setQuery] = useState("");
   const [searchResults, setSearchResults] = useState(null);
   const [searching, setSearching] = useState(false);
