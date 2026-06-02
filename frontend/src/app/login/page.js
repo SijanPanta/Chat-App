@@ -23,10 +23,6 @@ export default function LoginPage() {
       if (typeof window !== "undefined") {
         localStorage.setItem("token", data.token);
         localStorage.setItem("user", JSON.stringify(data.user));
-
-        // Verify items were saved
-        console.log("Saved token:", localStorage.getItem("token"));
-        console.log("Saved user:", localStorage.getItem("user"));
       }
 
       router.push("/dashboard");
