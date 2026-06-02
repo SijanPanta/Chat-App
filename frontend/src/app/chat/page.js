@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
-import { useDashboard } from "../dashboard/hooks/useDashboard";
+import React, { useState, useEffect, useRef, Suspense } from "react";
+import { useUser } from "@/hooks/useUser";
 import { io } from "socket.io-client";
 import { ArrowLeftIcon } from "@heroicons/react/24/outline";
 import { useSearchParams } from "next/navigation";
@@ -9,13 +9,13 @@ import { useSearchParams } from "next/navigation";
 const SOCKET_URL =
   process.env.NEXT_PUBLIC_CHAT_SERVICE_URL || "http://localhost:4001";
 
-export default function ChatPage() {
+function ChatContent() {
   const [socket, setSocket] = useState(null);
   const [messages, setMessages] = useState([]);
   const [inputMessage, setInputMessage] = useState("");
   const [isConnected, setIsConnected] = useState(false);
   const messagesEndRef = useRef(null);
-  const { router, user } = useDashboard();
+  const { router, user } = useUser();
   const searchParams = useSearchParams();
   const targetUserId = searchParams.get("with");
   const targetUsername = searchParams.get("username");
@@ -24,10 +24,11 @@ export default function ChatPage() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const dmRoomId = targetUserId
-    ? `dm_${[user?.userId, targetUserId].sort().join('_')}`
+  const roomId = targetUserId
+    ? user?.userId
+      ? `dm_${[user.userId, targetUserId].sort().join('_')}`
+      : null
     : 'general';
-  const [roomId, setRoomId] = useState(dmRoomId);
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
@@ -40,6 +41,9 @@ export default function ChatPage() {
       router.push("/login");
       return;
     }
+
+    // Wait for the user so the DM room id is not built from undefined
+    if (!roomId) return;
 
     // 2. Initialize the socket connection to the chat microservice
     const newSocket = io(SOCKET_URL, {
@@ -168,5 +172,13 @@ export default function ChatPage() {
         </form>
       </div>
     </div>
+  );
+}
+
+export default function ChatPage() {
+  return (
+    <Suspense fallback={null}>
+      <ChatContent />
+    </Suspense>
   );
 }
