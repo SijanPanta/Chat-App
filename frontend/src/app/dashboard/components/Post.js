@@ -14,7 +14,11 @@ export default function Post({
   const [comment, setComment] = useState("");
   const [reply, setReply] = useState("");
   const [commentPage, setCommentPage] = useState(1);
-  const { data, isLoading } = useComments(post.postId, commentPage);
+  const { data, isLoading } = useComments(
+    post.postId,
+    commentPage,
+    showComments,
+  );
   const comments = data?.comments || [];
   const [openReplyId, setOpenReplyId] = useState(null);
   const totalPages = data?.totalPages || 1;
