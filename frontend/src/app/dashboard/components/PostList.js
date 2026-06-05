@@ -51,9 +51,14 @@ export default function PostList({
   };
 
   const options = [
-    { value: 1, label: "Tech" },
-    { value: 2, label: "Economy" },
-    { value: 3, label: "Social" },
+    ...new Map(
+      posts
+        .flatMap((post) => post.Categories ?? [])
+        .map((category) => [
+          category.id,
+          { value: category.id, label: category.name },
+        ]),
+    ).values(),
   ];
 
   // Custom styles to make react-select match Tailwind UI
